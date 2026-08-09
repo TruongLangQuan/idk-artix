@@ -1,14 +1,41 @@
-# ~/.config/swaylock/config - Swaylock Monochrome Configuration
-# Version: 1.2 (With Always-Visible Unlock Ring Indicator)
+# ~/.config/swaylock/config - Premium Glassmorphism Monochrome UI
+ignore-empty-password
+font=monospace
+font-size=14
 
-color=1a1a1a
-font=JetBrains Mono
-indicator-radius=100
-indicator-thickness=8
-line-color=333333
+# Circle dimensions
+indicator-radius=120
+indicator-thickness=10
+
+# Background & Glass Fill (RGBA)
+color=0d0d0df0
+inside-color=000000d0
+inside-clear-color=000000d0
+inside-ver-color=000000d0
+inside-wrong-color=220000f0
+
+# Ring Colors
 ring-color=ffffff
-inside-color=1a1a1a
-key-hl-color=808080
+ring-clear-color=aaaaaa
+ring-ver-color=ffffff
+ring-wrong-color=ff4444
+
+# Key Typing & Backspace Highlights
+key-hl-color=ffffff
+bs-hl-color=ff4444
+
+# Borderless Ring Separators
+line-color=00000000
+line-clear-color=00000000
+line-ver-color=00000000
+line-wrong-color=00000000
+
+# Text Colors
 text-color=ffffff
-show-failed-attempts
+text-clear-color=ffffff
+text-ver-color=ffffff
+text-wrong-color=ff4444
+
+# Always-Visible Ring Indicator
 indicator-idle-visible=yes
+show-failed-attempts

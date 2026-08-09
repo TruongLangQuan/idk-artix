@@ -402,6 +402,55 @@ else
         git clone https://git.suckless.org/slstatus "$BUILD_DIR_SL"
         cd "$BUILD_DIR_SL"
 
+        log_info "Patching components/ram.c to match btop MemAvailable calculation..."
+        cat << 'EOF_RAM' > components/ram.c
+/* See LICENSE file for copyright and license details. */
+#include <stdio.h>
+#include <stdint.h>
+#include "../slstatus.h"
+#include "../util.h"
+
+#if defined(__linux__)
+	const char *
+	ram_free(const char *unused)
+	{
+		uintmax_t free;
+		if (pscanf("/proc/meminfo", "MemFree: %ju kB\n", &free) != 1)
+			return NULL;
+		return fmt_human(free * 1024, 1024);
+	}
+
+	const char *
+	ram_perc(const char *unused)
+	{
+		uintmax_t total, avail;
+		if (pscanf("/proc/meminfo", "MemTotal: %ju kB\nMemFree: %*ju kB\nMemAvailable: %ju kB\n", &total, &avail) != 2)
+			return NULL;
+		if (total == 0)
+			return NULL;
+		return bprintf("%d", (int)(100 * (total - avail) / total));
+	}
+
+	const char *
+	ram_total(const char *unused)
+	{
+		uintmax_t total;
+		if (pscanf("/proc/meminfo", "MemTotal: %ju kB\n", &total) != 1)
+			return NULL;
+		return fmt_human(total * 1024, 1024);
+	}
+
+	const char *
+	ram_used(const char *unused)
+	{
+		uintmax_t total, avail;
+		if (pscanf("/proc/meminfo", "MemTotal: %ju kB\nMemFree: %*ju kB\nMemAvailable: %ju kB\n", &total, &avail) != 2)
+			return NULL;
+		return fmt_human((total - avail) * 1024, 1024);
+	}
+#endif
+EOF_RAM
+
         if [ -f "${SCRIPT_DIR}/dotfiles/slstatus/config.h" ]; then
             cp -f "${SCRIPT_DIR}/dotfiles/slstatus/config.h" "${BUILD_DIR_SL}/config.h"
         fi
