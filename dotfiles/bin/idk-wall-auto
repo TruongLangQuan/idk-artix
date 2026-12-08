@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Auto-start saved Ellen Joe wallpaper mode (gpu | original | normal | code | pixel)
+MODE_FILE="$HOME/.config/idk-wall.mode"
+MODE="gpu"
+[ -f "$MODE_FILE" ] && MODE="$(tr -d ' \n\r' < "$MODE_FILE")"
+
+pkill -x swaybg 2>/dev/null || true
+pkill -x mpvpaper 2>/dev/null || true
+pkill -x idk-wall 2>/dev/null || true
+
+case "$MODE" in
+  original) FILE="$HOME/.config/wallpaper_animated.mp4" ;;
+  normal)   FILE="$HOME/.config/wallpaper_ascii_normal.mp4" ;;
+  code)     FILE="$HOME/.config/wallpaper_ascii_code.mp4" ;;
+  *)        MODE="gpu"; FILE="$HOME/.local/share/wallpaper-studio/ellen_fg.png" ;;
+esac
+
+if [ "$MODE" = "gpu" ] && [ -x "$HOME/.local/bin/idk-wall" ] && [ -f "$FILE" ]; then
+  exec "$HOME/.local/bin/idk-wall" "$FILE" >/tmp/idk-wall.log 2>&1
+elif command -v mpvpaper >/dev/null 2>&1 && [ -f "$FILE" ]; then
+  exec mpvpaper -o "no-audio loop-file=inf hwdec=auto --no-osd-bar --cache=no --demuxer-max-bytes=2M" eDP-1 "$FILE" >/tmp/mpvpaper.log 2>&1
+else
+  exec /usr/bin/swaybg -i "$HOME/.config/wallpaper.png" -m fill
+fi

@@ -1,1 +1,4 @@
-/logs
+.state/
+.stfolder/
+logs/
+*.log
