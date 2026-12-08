@@ -65,7 +65,21 @@ if [ -f "$REPO_DIR/dotfiles/polkit/50-power-profiles.rules" ]; then
   sudo install -Dm644 "$REPO_DIR/dotfiles/polkit/50-power-profiles.rules" /etc/polkit-1/rules.d/50-power-profiles.rules
 fi
 
-log "5/5 Enabling OpenRC services (best-effort)..."
+log "5/6 Building & installing idk-wm (Rust/Smithay side-by-side SDDM session)..."
+if [ ! -d "$SRC_DIR/idk-wm" ]; then
+  git clone --depth 1 https://github.com/TruongLangQuan/idk-wm.git "$SRC_DIR/idk-wm" || true
+fi
+if [ -d "$SRC_DIR/idk-wm" ]; then
+  (
+    cd "$SRC_DIR/idk-wm"
+    cargo build --release -p idk-wm
+    install -m 755 target/release/idk-wm "$BIN_DIR/idk-wm"
+    (cd cli && go build -o "$BIN_DIR/idk-wmctl" .)
+    sed "s|/home/truonglangquan|$HOME|g" packaging/idk-wm.desktop | sudo tee /usr/share/wayland-sessions/idk-wm.desktop >/dev/null
+  ) || warn "idk-wm build skipped"
+fi
+
+log "6/6 Enabling OpenRC services (best-effort)..."
 for svc in NetworkManager bluetoothd power-profiles-daemon; do
   if [ -x "/etc/init.d/$svc" ]; then
     sudo rc-update add "$svc" default 2>/dev/null || true
